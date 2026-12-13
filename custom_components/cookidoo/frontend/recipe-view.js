@@ -39,6 +39,9 @@
     h1{margin:0;font-size:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .meta{font-size:20px;color:var(--secondary-text-color,#aaa)}
     button{min-height:64px;min-width:64px;padding:0 20px;font:inherit;font-size:22px;border:2px solid var(--divider-color,#444);border-radius:16px;background:var(--card-background-color,#222);color:inherit;cursor:pointer}
+    button.add{background:var(--primary-color,#03a9f4);color:var(--text-primary-color,#fff);border-color:transparent;white-space:nowrap}
+    button.add:disabled{background:var(--card-background-color,#222);color:var(--primary-text-color,#eee);border-color:var(--divider-color,#444);cursor:default}
+    button[hidden]{display:none}
     main{flex:1;min-height:0;display:grid;grid-template-columns:400px minmax(0,1fr)}
     section{overflow-y:auto;overscroll-behavior:contain;padding:8px 16px 48px}
     section.left{border-right:1px solid var(--divider-color,#444)}
@@ -67,7 +70,8 @@
     const header = el('header'); const main = el('main');
     const title = el('div', 'title'); title.append(el('h1', null, 'Rezept lädt …'));
     const shut = el('button', null, '✕ Zurück'); shut.addEventListener('click', back);
-    header.append(title, shut);
+    const add = el('button', 'add', '＋ Heute kochen'); add.hidden = true;
+    header.append(title, add, shut);
     root.append(el('style', null, style), header, main);
     ['touchstart', 'touchmove', 'touchend'].forEach((n) => host.addEventListener(n, (e) => e.stopPropagation(), { passive: true }));
     document.body.append(host);
@@ -94,6 +98,20 @@
     const meta = [r.total_time && `Gesamt ${minutes(r.total_time)}`, r.active_time && `Aktiv ${minutes(r.active_time)}`, r.servings && `${r.servings} Portionen`].filter(Boolean).join(' · ');
     title.replaceChildren(el('h1', null, r.name), el('div', 'meta', meta));
     if (r.thumbnail) { const img = el('img'); img.src = r.thumbnail; img.alt = ''; header.prepend(img); }
+
+    const planned = () => { add.textContent = '✓ Heute geplant'; add.disabled = true; };
+    add.hidden = false;
+    add.addEventListener('click', async () => {
+      add.disabled = true; add.textContent = 'Wird geplant …';
+      try {
+        await hass.callWS({ type: 'call_service', domain: 'cookidoo', service: 'add_to_meal_plan', service_data: { recipe_id: r.id } });
+        window.__kuecheMealPlan = (window.__kuecheMealPlan || 0) + 1; // tells the recipe cards to reload
+        planned();
+      } catch (err) { add.disabled = false; add.textContent = '⚠ Nochmal versuchen'; }
+    });
+    hass.callWS({ type: 'call_service', domain: 'cookidoo', service: 'get_meal_plan', service_data: { days_before: 0, days_after: 0 }, return_response: true })
+      .then((res) => { if (res.response.days.some((d) => d.recipes.some((x) => x.id === r.id))) planned(); })
+      .catch(() => {});
 
     const left = el('section', 'left'); left.append(el('h2', null, 'Zutaten'));
     r.ingredients.forEach((i, n) => {

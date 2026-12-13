@@ -32,6 +32,7 @@ from .public_page import async_ingredient_extras, normalize
 from .recipe_url import is_custom, recipe_url
 
 SERVICE_GET_RECIPE = "get_recipe_details"
+SERVICE_ADD_TO_MEAL_PLAN = "add_to_meal_plan"
 SERVICE_GET_MEAL_PLAN = "get_meal_plan"
 CACHE_SECONDS = 3600
 CACHE_SIZE = 30
@@ -240,6 +241,38 @@ def async_setup_services(hass: HomeAssistant) -> None:
             ]
         }
 
+    async def add_to_meal_plan(call: ServiceCall) -> None:
+        value = call.data["recipe_id"].strip()
+        if match := _ID_IN_URL.search(value):
+            value = match.group(1)
+        if not _VALID_ID.fullmatch(value):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="invalid_recipe_id",
+                translation_placeholders={"value": value},
+            )
+        coordinator = _coordinator(hass)
+        api = coordinator.cookidoo
+        add = (
+            api.add_custom_recipes_to_calendar
+            if is_custom(value)
+            else api.add_recipes_to_calendar
+        )
+        day = call.data.get("date") or dt_util.now().date()
+        await _call(coordinator, lambda: add(day, [value]))
+        await coordinator.async_request_refresh()
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_ADD_TO_MEAL_PLAN,
+        add_to_meal_plan,
+        schema=probatio.Schema(
+            {
+                probatio.Required("recipe_id"): cv.string,
+                probatio.Optional("date"): cv.date,
+            }
+        ),
+    )
     hass.services.async_register(
         DOMAIN,
         SERVICE_GET_RECIPE,

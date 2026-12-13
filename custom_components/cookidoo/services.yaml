@@ -19,3 +19,13 @@ get_meal_plan:
         number:
           min: 0
           max: 21
+add_to_meal_plan:
+  fields:
+    recipe_id:
+      required: true
+      example: r148716
+      selector:
+        text:
+    date:
+      selector:
+        date:

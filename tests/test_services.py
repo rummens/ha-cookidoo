@@ -14,6 +14,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from homeassistant.components.cookidoo.const import DOMAIN
 from homeassistant.components.cookidoo.public_page import parse_ingredients
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 BASE = "https://cookidoo.ch/recipes/recipe/de-CH/"
@@ -114,3 +115,23 @@ async def test_meal_plan_and_attributes(hass, mock_cookidoo_client, cookidoo_con
     assert result["days"][4]["recipes"][0]["total_time"] == 60
     state = next(s for s in hass.states.async_all("todo") if "recipes" in s.attributes)
     assert state.attributes["recipes"][0]["url"] == "https://cookidoo.ch/created-recipes/de-CH/01ABC"
+
+
+@pytest.mark.parametrize(
+    ("value", "recipe_id", "method"),
+    [
+        (BASE + "r1", "r1", "add_recipes_to_calendar"),
+        ("01K2CYSTMDC2VZ0VMWK4QJRNFW", "01K2CYSTMDC2VZ0VMWK4QJRNFW", "add_custom_recipes_to_calendar"),
+    ],
+)
+async def test_add_to_meal_plan(
+    hass, mock_cookidoo_client, cookidoo_config_entry, value, recipe_id, method
+) -> None:
+    mock_cookidoo_client.get_shopping_list_recipes.return_value = []
+    await _setup(hass, cookidoo_config_entry)
+    await hass.services.async_call(
+        DOMAIN, "add_to_meal_plan", {"recipe_id": value}, blocking=True
+    )
+    getattr(mock_cookidoo_client, method).assert_awaited_once_with(
+        dt_util.now().date(), [recipe_id]
+    )

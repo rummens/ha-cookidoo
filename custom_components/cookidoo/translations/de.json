@@ -141,6 +141,20 @@
           "description": "Tage nach heute."
         }
       }
+    },
+    "add_to_meal_plan": {
+      "name": "Zum Wochenplan hinzufügen",
+      "description": "Setzt ein Rezept auf den Wochenplan.",
+      "fields": {
+        "recipe_id": {
+          "name": "Rezept",
+          "description": "Rezept-ID oder Rezept-URL."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Ohne Angabe: heute."
+        }
+      }
     }
   }
 }

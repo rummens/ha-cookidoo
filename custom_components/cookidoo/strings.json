@@ -141,6 +141,20 @@
           "description": "Days after today."
         }
       }
+    },
+    "add_to_meal_plan": {
+      "name": "Add to meal plan",
+      "description": "Puts a recipe on the meal plan.",
+      "fields": {
+        "recipe_id": {
+          "name": "Recipe",
+          "description": "Recipe ID or recipe URL."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Defaults to today."
+        }
+      }
     }
   }
 }
