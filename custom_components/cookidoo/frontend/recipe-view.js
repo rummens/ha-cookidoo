@@ -44,7 +44,12 @@
     section.left{border-right:1px solid var(--divider-color,#444)}
     h2{font-size:22px;margin:12px 0 4px}
     .ing{display:flex;gap:12px;padding:10px 0;font-size:21px;border-bottom:1px solid var(--divider-color,#444);cursor:pointer}
-    .ing b{width:110px;flex:none}
+    .ing{align-items:center}
+    .ing img,.ing .noicon{width:48px;height:48px;flex:none;border-radius:10px}
+    .ing img{background:#fff;object-fit:contain}
+    .ing b{width:90px;flex:none}
+    .ing small{display:block;font-size:17px;color:var(--secondary-text-color,#aaa)}
+    .step b{font-weight:800;color:var(--primary-color,#03a9f4)}
     .step{display:flex;gap:16px;padding:14px 8px;font-size:24px;line-height:1.4;white-space:pre-line;border-bottom:1px solid var(--divider-color,#444);cursor:pointer}
     .num{width:40px;height:40px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--primary-color,#03a9f4);color:var(--text-primary-color,#fff);font-size:20px}
     .done{opacity:.4}
@@ -92,7 +97,13 @@
 
     const left = el('section', 'left'); left.append(el('h2', null, 'Zutaten'));
     r.ingredients.forEach((i, n) => {
-      const row = el('div', 'ing'); if (i.amount) row.append(el('b', null, i.amount)); row.append(el('span', null, i.name));
+      const row = el('div', 'ing');
+      if (i.icon) { const img = el('img'); img.src = i.icon; img.alt = ''; row.append(img); } else row.append(el('span', 'noicon'));
+      row.append(el('b', null, i.amount));
+      const text = el('span', null, i.name);
+      if (i.note) text.append(el('small', null, i.note));
+      if (i.alternative) text.append(el('small', null, 'oder ' + i.alternative));
+      row.append(text);
       tick(r.id, 'i' + n, row); left.append(row);
     });
     if (r.utensils.length) left.append(el('h2', null, 'Zubehör'), el('div', 'note', r.utensils.join(', ')));
@@ -102,7 +113,9 @@
     r.step_groups.forEach((g) => {
       if (g.title) right.append(el('h2', null, g.title));
       g.steps.forEach((s) => {
-        const row = el('div', 'step'); row.append(el('div', 'num', String(++n)), el('div', null, clean(s.text)));
+        const row = el('div', 'step'); const body = el('div');
+        (s.parts || [{ text: s.text }]).forEach((p) => body.append(p.bold ? el('b', null, clean(p.text)) : document.createTextNode(clean(p.text))));
+        row.append(el('div', 'num', String(++n)), body);
         tick(r.id, 's' + n, row); right.append(row);
       });
     });
