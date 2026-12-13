@@ -1,0 +1,22 @@
+[
+ {
+  "old": "        b.addEventListener('click', () => window.location.assign(u ? u[1] : `https://cookidoo.de/search/de-DE?query=${encodeURIComponent(e.summary)}`));",
+  "new": "        const t = !this._c.small && u && (this._thumbs || {})[u[1]];\n        if (t) { const img = el('img'); img.src = t; img.alt = ''; b.prepend(img); }\n        b.addEventListener('click', () => {\n          if (u && window.kuecheOpenRecipe) window.kuecheOpenRecipe(this._h, u[1], this);\n          else window.location.assign(u ? u[1] : `https://cookidoo.de/search/de-DE?query=${encodeURIComponent(e.summary)}`);\n        });"
+ },
+ {
+  "old": "      this._render(first, days, events);\n    } catch (err)",
+  "new": "      if (!this._c.small) {\n        try {\n          const r = await this._h.callWS({ type: 'call_service', domain: 'cookidoo', service: 'get_meal_plan', service_data: {}, return_response: true });\n          this._thumbs = Object.fromEntries(r.response.days.flatMap((d) => d.recipes.map((x) => [x.url, x.thumbnail])));\n        } catch (_) { this._thumbs = {}; }\n      }\n      this._render(first, days, events);\n    } catch (err)"
+ },
+ {
+  "old": "      small{font-size:18px;color:var(--secondary-text-color);white-space:nowrap}",
+  "new": "      small{font-size:18px;color:var(--secondary-text-color);white-space:nowrap}\n      img{width:64px;height:48px;object-fit:cover;border-radius:8px;flex:none}\n      button span{flex:1}"
+ },
+ {
+  "old": "      b.addEventListener('click', () => { if (String(r.url).startsWith('https://cookidoo.')) window.location.assign(r.url); });",
+  "new": "      b.addEventListener('click', () => {\n        if (!String(r.url).startsWith('https://cookidoo.')) return;\n        if (window.kuecheOpenRecipe) window.kuecheOpenRecipe(this._h, r.url, this);\n        else window.location.assign(r.url);\n      });"
+ },
+ {
+  "old": "    if (Date.now() - last < 180000) return;",
+  "new": "    if (Date.now() - last < (location.hash === '#rezept' ? 2700000 : 180000)) return;"
+ }
+]

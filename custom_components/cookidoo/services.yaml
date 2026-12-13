@@ -1,0 +1,21 @@
+get_recipe_details:
+  fields:
+    recipe_id:
+      required: true
+      example: r148716
+      selector:
+        text:
+get_meal_plan:
+  fields:
+    days_before:
+      default: 3
+      selector:
+        number:
+          min: 0
+          max: 21
+    days_after:
+      default: 3
+      selector:
+        number:
+          min: 0
+          max: 21

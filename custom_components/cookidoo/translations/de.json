@@ -1,0 +1,146 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Gerät ist bereits konfiguriert",
+      "unique_id_mismatch": "Die Benutzerkennung stimmt nicht mit der vorherigen Kennung überein"
+    },
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen",
+      "invalid_auth": "Ungültige Authentifizierung",
+      "unknown": "Unerwarteter Fehler"
+    },
+    "step": {
+      "language": {
+        "data": {
+          "language": "Sprache"
+        },
+        "data_description": {
+          "language": "Wähle deine Sprache für den {cookidoo}-Inhalt."
+        },
+        "title": "{cookidoo} einrichten"
+      },
+      "reauth_confirm": {
+        "data": {
+          "email": "E-Mail",
+          "password": "Passwort"
+        },
+        "data_description": {
+          "email": "E-Mail-Adresse für den Zugriff auf dein {cookidoo}-Konto.",
+          "password": "Passwort für den Zugriff auf dein {cookidoo}-Konto."
+        },
+        "description": "Bitte melde dich erneut bei {cookidoo} an, um diese Integration weiterhin zu nutzen.",
+        "title": "Erneut bei {cookidoo} anmelden"
+      },
+      "user": {
+        "data": {
+          "country": "Land",
+          "email": "E-Mail",
+          "password": "Passwort"
+        },
+        "data_description": {
+          "country": "Wähle dein Land für den {cookidoo}-Inhalt.",
+          "email": "E-Mail-Adresse für den Zugriff auf dein {cookidoo}-Konto.",
+          "password": "Passwort für den Zugriff auf dein {cookidoo}-Konto."
+        },
+        "title": "{cookidoo} einrichten"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "todo_clear": {
+        "name": "Einkaufsliste und Zusatzkäufe löschen"
+      }
+    },
+    "calendar": {
+      "meal_plan": {
+        "name": "Speiseplan"
+      }
+    },
+    "sensor": {
+      "expires": {
+        "name": "Ablaufdatum des Abonnements"
+      },
+      "subscription": {
+        "name": "Abonnement",
+        "state": {
+          "free": "Kostenlos",
+          "premium": "Premium",
+          "trial": "Probe"
+        }
+      }
+    },
+    "todo": {
+      "additional_item_list": {
+        "name": "Zusätzliche Käufe"
+      },
+      "ingredient_list": {
+        "name": "Einkaufsliste"
+      }
+    }
+  },
+  "exceptions": {
+    "button_clear_todo_failed": {
+      "message": "Es konnten nicht alle Artikel von der Cookidoo-Einkaufsliste gelöscht werden."
+    },
+    "calendar_fetch_failed": {
+      "message": "Cookidoo-Speiseplan konnte nicht abgerufen werden"
+    },
+    "setup_authentication_exception": {
+      "message": "Die Authentifizierung für {email} ist fehlgeschlagen. Überprüfe deine E-Mail-Adresse und dein Passwort."
+    },
+    "setup_request_exception": {
+      "message": "Verbindung zum Server fehlgeschlagen, später erneut versuchen"
+    },
+    "todo_delete_item_failed": {
+      "message": "{count} Artikel konnte(n) nicht aus der Cookidoo-Einkaufsliste gelöscht werden"
+    },
+    "todo_save_item_failed": {
+      "message": "{name} konnte nicht auf der Cookidoo-Einkaufsliste gespeichert werden"
+    },
+    "todo_update_item_failed": {
+      "message": "Aktualisierung von {name} in der Cookidoo-Einkaufsliste fehlgeschlagen"
+    },
+    "update_exception": {
+      "message": "Verbindung und Abruf von Daten von Cookidoo nicht möglich"
+    },
+    "not_loaded": {
+      "message": "Cookidoo ist nicht geladen."
+    },
+    "invalid_recipe_id": {
+      "message": "Keine Rezept-ID oder Rezept-URL: {value}"
+    },
+    "recipe_unreadable": {
+      "message": "Die Daten dieses Rezepts von Cookidoo sind nicht lesbar."
+    },
+    "fetch_failed": {
+      "message": "Daten konnten nicht von Cookidoo geladen werden."
+    }
+  },
+  "services": {
+    "get_recipe_details": {
+      "name": "Rezeptdetails abrufen",
+      "description": "Liest Zutaten, Schritte, Zeiten und Portionen eines Rezepts.",
+      "fields": {
+        "recipe_id": {
+          "name": "Rezept",
+          "description": "Rezept-ID oder Rezept-URL."
+        }
+      }
+    },
+    "get_meal_plan": {
+      "name": "Wochenplan abrufen",
+      "description": "Liest geplante Rezepte mit Bild und Dauer.",
+      "fields": {
+        "days_before": {
+          "name": "Tage zurück",
+          "description": "Tage vor heute."
+        },
+        "days_after": {
+          "name": "Tage voraus",
+          "description": "Tage nach heute."
+        }
+      }
+    }
+  }
+}
