@@ -45,6 +45,7 @@ def mock_public_page():
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    hass.config.language = "en"  # recipes must follow the account, not this
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -58,9 +59,10 @@ async def _get(hass, value):
 async def test_recipe_and_cache(hass, mock_cookidoo_client: AsyncMock, cookidoo_config_entry) -> None:
     mock_cookidoo_client.get_shopping_list_recipes.return_value = []
     mock_cookidoo_client.get_recipe_details.return_value = DETAILS
+    mock_cookidoo_client.localization.language = "de-DE"
     await _setup(hass, cookidoo_config_entry)
     result = await _get(hass, BASE + "r1")
-    assert result["step_groups"][0]["steps"][0]["text"] == "Mehl 10 Sek. mischen ↺ reverse gentle stir.\nFertig."
+    assert result["step_groups"][0]["steps"][0]["text"] == "Mehl 10 Sek. mischen ↺ Linkslauf Sanftrührstufe.\nFertig."
     assert result["ingredients"] == [
         {"name": "Mehl", "amount": "200 g", "icon": "https://x/1", "note": "gesiebt", "alternative": ""}
     ]
@@ -75,6 +77,7 @@ async def test_custom_recipe(hass, mock_cookidoo_client, cookidoo_config_entry) 
     mock_cookidoo_client.get_custom_recipe.return_value = CookidooCustomRecipe(
         id="01ABC", name="Eigenes", ingredients=["1 Ei"], instructions=["Rühren"], tools=[],
         serving_size=2, active_time=0, total_time=0, thumbnail=None, image=None, url=BASE + "01ABC")
+    mock_cookidoo_client.localization.language = "de-DE"
     await _setup(hass, cookidoo_config_entry)
     result = await _get(hass, "https://cookidoo.ch/created-recipes/de-CH/01ABC")
     assert result["custom"] is True
@@ -84,6 +87,7 @@ async def test_custom_recipe(hass, mock_cookidoo_client, cookidoo_config_entry) 
 
 async def test_relogin_errors_and_validation(hass, mock_cookidoo_client, cookidoo_config_entry) -> None:
     mock_cookidoo_client.get_shopping_list_recipes.return_value = []
+    mock_cookidoo_client.localization.language = "de-DE"
     await _setup(hass, cookidoo_config_entry)
     mock_cookidoo_client.get_recipe_details.side_effect = [CookidooAuthException, DETAILS]
     assert (await _get(hass, "r1"))["name"] == "Test"
@@ -101,6 +105,7 @@ async def test_meal_plan_and_attributes(hass, mock_cookidoo_client, cookidoo_con
     mock_cookidoo_client.get_recipes_in_calendar_week.return_value = [CookidooCalendarDay(
         id="2026-01-02", title="Fr", recipes=[CookidooCalendarDayRecipe(
             id="r1", name="Test", total_time="60.0", thumbnail="t", image="i", url=BASE + "r1")])]
+    mock_cookidoo_client.localization.language = "de-DE"
     await _setup(hass, cookidoo_config_entry)
     result = await hass.services.async_call(DOMAIN, "get_meal_plan", {}, blocking=True, return_response=True)
     assert [d["date"] for d in result["days"]] == [

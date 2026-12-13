@@ -37,7 +37,7 @@ _LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 VIEW_URL = "/cookidoo_static/recipe-view.js"
-VERSION = "2026.12.2.3"
+VERSION = "2026.12.2.4"
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:

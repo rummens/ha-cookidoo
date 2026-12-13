@@ -131,7 +131,8 @@ async def _load_recipe(
     coordinator: CookidooDataUpdateCoordinator, recipe_id: str
 ) -> dict[str, Any]:
     api = coordinator.cookidoo
-    language = coordinator.hass.config.language
+    # the recipe language, which can differ from the Home Assistant language
+    language = coordinator.cookidoo.localization.language
     if is_custom(recipe_id):
         custom = await _call(coordinator, lambda: api.get_custom_recipe(recipe_id))
         ingredients = [
